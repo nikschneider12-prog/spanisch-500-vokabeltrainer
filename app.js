@@ -4,47 +4,172 @@ const API = PORT_API.startsWith('__')
   ? (location.hostname === 'localhost' ? 'http://localhost:8000' : null)
   : PORT_API;
 const STORAGE_KEY = 'spanisch-500-progress';
-const grammarTopics = [
+const grammarLessons = [
   {
-    title: 'Subjektpronomen',
-    rule: 'Spanisch lässt Subjektpronomen oft weg, weil die Verbendung schon zeigt, wer gemeint ist. Nutze yo, tú, él/ella/usted, nosotros, vosotros, ellos/ellas/ustedes vor allem zur Betonung oder Klarheit.',
-    examples: ['Yo hablo español. → Ich spreche Spanisch.', 'Hablo español. → Ich spreche Spanisch.', '¿Tú vienes? → Kommst du?']
+    title: 'Subjektpronomen und Verbendungen',
+    goal: 'Du erkennst an der Verbendung, wer etwas tut, und brauchst yo/tú nur noch bewusst zur Betonung.',
+    pattern: 'Spanisch lässt Subjektpronomen oft weg. Die Endung trägt die Information: hablo = ich spreche, hablas = du sprichst, hablamos = wir sprechen.',
+    table: ['yo hablo', 'tú hablas', 'él/ella habla', 'nosotros hablamos', 'vosotros habláis', 'ellos hablan'],
+    tasks: [
+      { prompt: 'Ich spreche ein bisschen Spanisch.', answer: 'Hablo un poco de español.' },
+      { prompt: 'Lernst du jeden Tag?', answer: '¿Estudias todos los días?' },
+      { prompt: 'Wir üben morgen zusammen.', answer: 'Practicamos juntos mañana.' }
+    ]
   },
   {
     title: 'Ser vs. estar',
-    rule: 'Ser beschreibt Identität, Herkunft, Beruf und eher dauerhafte Eigenschaften. Estar beschreibt Ort, Zustand und vorübergehende Situationen.',
-    examples: ['Soy alemán. → Ich bin Deutscher.', 'Estoy en Torrevieja. → Ich bin in Torrevieja.', 'La comida está fría. → Das Essen ist kalt.']
+    goal: 'Du trennst Identität von Zustand oder Ort, statt jedes deutsche „sein“ gleich zu übersetzen.',
+    pattern: 'ser = Identität, Herkunft, Beruf, Eigenschaft. estar = Ort, Zustand, gerade so sein.',
+    table: ['soy alemán', 'estoy en España', 'es importante', 'está cansado', 'somos amigos', 'estamos listos'],
+    tasks: [
+      { prompt: 'Ich bin Deutscher.', answer: 'Soy alemán.' },
+      { prompt: 'Ich bin gerade in Spanien.', answer: 'Estoy en España.' },
+      { prompt: 'Das Gespräch ist wichtig.', answer: 'La conversación es importante.' }
+    ]
   },
   {
-    title: 'Regelmäßige Verben im Präsens',
-    rule: 'Bei -ar, -er und -ir Verben entfernst du die Endung und setzt die passende Personalendung ein. Für Gespräche brauchst du zuerst ich, du, wir und sie/Sie.',
-    examples: ['hablar: hablo, hablas, habla, hablamos, habláis, hablan', 'comer: como, comes, come, comemos, coméis, comen', 'vivir: vivo, vives, vive, vivimos, vivís, viven']
+    title: 'Präsens: -ar, -er, -ir',
+    goal: 'Du kannst neue regelmäßige Verben schnell selbst bilden, ohne jede Form einzeln auswendig zu lernen.',
+    pattern: 'Stamm + Endung. -ar: o/as/a/amos/áis/an. -er: o/es/e/emos/éis/en. -ir: o/es/e/imos/ís/en.',
+    table: ['hablar → hablo, hablas', 'comer → como, comes', 'vivir → vivo, vives', 'quedamos', 'aprendo', 'subimos'],
+    tasks: [
+      { prompt: 'Ich lerne schnell.', answer: 'Aprendo rápido.' },
+      { prompt: 'Wir treffen uns später.', answer: 'Quedamos más tarde.' },
+      { prompt: 'Lebst du in Spanien?', answer: '¿Vives en España?' }
+    ]
+  },
+  {
+    title: 'Unregelmäßige Basisverben',
+    goal: 'Du bekommst die häufigsten Gesprächsverben automatisch in den Kopf.',
+    pattern: 'tener, hacer, ir, venir, poder und querer sind im Alltag unvermeidbar. Lerne sie in ganzen Satzmustern, nicht isoliert.',
+    table: ['tengo que...', 'puedo...', 'quiero...', 'voy a...', 'vengo de...', 'hago...'],
+    tasks: [
+      { prompt: 'Ich muss morgen arbeiten.', answer: 'Tengo que trabajar mañana.' },
+      { prompt: 'Kannst du es wiederholen?', answer: '¿Puedes repetirlo?' },
+      { prompt: 'Ich will flüssiger sprechen.', answer: 'Quiero hablar con más fluidez.' }
+    ]
   },
   {
     title: 'Direkte Objektpronomen',
-    rule: 'Direkte Objektpronomen ersetzen wen oder was: me, te, lo/la, nos, os, los/las. Sie stehen meistens vor dem konjugierten Verb.',
-    examples: ['Lo entiendo. → Ich verstehe es.', 'Te veo mañana. → Ich sehe dich morgen.', 'La conozco. → Ich kenne sie.']
+    goal: 'Du ersetzt Dinge und Personen natürlich mit lo, la, los, las, statt jedes Nomen zu wiederholen.',
+    pattern: 'me, te, lo/la, nos, os, los/las stehen meistens vor dem konjugierten Verb: lo entiendo, te veo, la conozco.',
+    table: ['lo entiendo', 'la conozco', 'te veo', 'nos invitan', 'los necesito', 'las compro'],
+    tasks: [
+      { prompt: 'Ich verstehe es nicht.', answer: 'No lo entiendo.' },
+      { prompt: 'Ich sehe dich morgen.', answer: 'Te veo mañana.' },
+      { prompt: 'Ich kenne sie nicht.', answer: 'No la conozco.' }
+    ]
   },
   {
-    title: 'Indirekte Objektpronomen',
-    rule: 'Indirekte Objektpronomen zeigen, wem etwas passiert oder gegeben wird: me, te, le, nos, os, les. Bei le/les hilft oft die Ergänzung a él, a ella oder a ustedes.',
-    examples: ['Te doy mi número. → Ich gebe dir meine Nummer.', 'Le escribo a Ana. → Ich schreibe Ana.', 'Nos gusta el pádel. → Uns gefällt Padel.']
+    title: 'Indirekte Objektpronomen und gustar',
+    goal: 'Du sagst sicher, wem etwas gefällt, fehlt, hilft oder passiert.',
+    pattern: 'me, te, le, nos, os, les zeigen „wem“. Bei gustar ist die spanische Logik: mir gefällt etwas = me gusta algo.',
+    table: ['me gusta', 'te digo', 'le escribo', 'nos falta', 'os parece', 'les ayuda'],
+    tasks: [
+      { prompt: 'Mir gefällt diese Phrase.', answer: 'Me gusta esta frase.' },
+      { prompt: 'Ich sage dir die Wahrheit.', answer: 'Te digo la verdad.' },
+      { prompt: 'Uns fehlt Übung.', answer: 'Nos falta práctica.' }
+    ]
   },
   {
-    title: 'Artikel und Geschlecht',
-    rule: 'Nomen sind maskulin oder feminin. Häufig gilt: -o ist maskulin, -a ist feminin, aber es gibt Ausnahmen. Artikel und Adjektive passen sich an.',
-    examples: ['el libro nuevo → das neue Buch', 'la casa blanca → das weiße Haus', 'los amigos españoles → die spanischen Freunde']
+    title: 'Reflexive Verben',
+    goal: 'Du kannst über Alltag, Routinen und Gefühle sprechen: levantarse, sentirse, quedarse, darse cuenta.',
+    pattern: 'Reflexivpronomen vor dem konjugierten Verb: me levanto, te sientes, se queda, nos damos cuenta.',
+    table: ['me levanto', 'te sientes', 'se queda', 'nos vemos', 'os acordáis', 'se dan cuenta'],
+    tasks: [
+      { prompt: 'Ich fühle mich sicherer.', answer: 'Me siento más seguro.' },
+      { prompt: 'Wir sehen uns morgen.', answer: 'Nos vemos mañana.' },
+      { prompt: 'Ich erinnere mich nicht.', answer: 'No me acuerdo.' }
+    ]
   },
   {
-    title: 'Vergangenheit für Gespräche',
-    rule: 'Für echte Gespräche brauchst du früh zwei Vergangenheiten: pretérito perfecto für Erfahrungen mit Bezug zu jetzt und pretérito indefinido für abgeschlossene Ereignisse.',
-    examples: ['He comido ya. → Ich habe schon gegessen.', 'Ayer jugué al pádel. → Gestern habe ich Padel gespielt.', 'Fui a Madrid. → Ich ging/fuhr nach Madrid.']
+    title: 'Gerundium und Verlauf',
+    goal: 'Du drückst aus, was gerade läuft, weitergeht oder seit einer Weile passiert.',
+    pattern: 'estar + gerundio = gerade tun. seguir + gerundio = weiterhin tun. llevar + Zeitraum + gerundio = seit einer Zeit tun.',
+    table: ['estoy aprendiendo', 'sigues hablando', 'llevo dos semanas practicando', 'estamos intentando', 'sigue lloviendo', 'van mejorando'],
+    tasks: [
+      { prompt: 'Ich lerne gerade Spanisch.', answer: 'Estoy aprendiendo español.' },
+      { prompt: 'Ich übe seit zwei Wochen jeden Tag.', answer: 'Llevo dos semanas practicando todos los días.' },
+      { prompt: 'Sprich weiter, bitte.', answer: 'Sigue hablando, por favor.' }
+    ]
   },
   {
-    title: 'Gesprächsreparatur',
-    rule: 'Wenn du dich unterhalten willst, sind Reparatursätze extrem wichtig. Sie halten das Gespräch am Laufen, auch wenn dir Wörter fehlen.',
-    examples: ['¿Cómo se dice eso? → Wie sagt man das?', '¿Puedes explicarlo de otra forma? → Kannst du es anders erklären?', 'Quiero decir que... → Ich will sagen, dass...']
+    title: 'Perfekt vs. Indefinido',
+    goal: 'Du erzählst Erlebnisse und konkrete Ereignisse, ohne in jeder Vergangenheit steckenzubleiben.',
+    pattern: 'he hablado = Erfahrung oder Bezug zu jetzt. hablé = abgeschlossenes Ereignis zu einem bestimmten Zeitpunkt.',
+    table: ['he aprendido mucho', 'ayer hablé', 'esta semana he practicado', 'fui a Madrid', 'ya he comido', 'lo hice ayer'],
+    tasks: [
+      { prompt: 'Diese Woche habe ich viel geübt.', answer: 'Esta semana he practicado mucho.' },
+      { prompt: 'Gestern habe ich mit einem Spanier gesprochen.', answer: 'Ayer hablé con un español.' },
+      { prompt: 'Ich habe es schon verstanden.', answer: 'Ya lo he entendido.' }
+    ]
+  },
+  {
+    title: 'Zukunft, Absicht und Verpflichtung',
+    goal: 'Du kannst Pläne, Vorhaben und Notwendigkeiten schnell ausdrücken.',
+    pattern: 'ir a + Infinitiv = vorhaben. tener que + Infinitiv = müssen. querer/poder + Infinitiv = wollen/können.',
+    table: ['voy a practicar', 'tengo que salir', 'quiero mejorar', 'puedo quedar', 'vamos a verlo', 'hay que repetirlo'],
+    tasks: [
+      { prompt: 'Ich werde es nochmal versuchen.', answer: 'Voy a intentarlo otra vez.' },
+      { prompt: 'Ich muss die Endungen lernen.', answer: 'Tengo que aprender las terminaciones.' },
+      { prompt: 'Wir können uns später treffen.', answer: 'Podemos quedar más tarde.' }
+    ]
+  },
+  {
+    title: 'Konditional für Höflichkeit',
+    goal: 'Du klingst natürlicher und weniger hart, wenn du Wünsche, Vorschläge oder Bitten formulierst.',
+    pattern: 'me gustaría, podría, sería mejor, tendría que machen Sätze höflicher und gesprächstauglicher.',
+    table: ['me gustaría...', 'podrías...', 'sería mejor...', 'tendría que...', 'querría...', 'me vendría bien...'],
+    tasks: [
+      { prompt: 'Ich würde gern flüssiger sprechen.', answer: 'Me gustaría hablar con más fluidez.' },
+      { prompt: 'Könntest du langsamer sprechen?', answer: '¿Podrías hablar más despacio?' },
+      { prompt: 'Es wäre besser, später zu gehen.', answer: 'Sería mejor ir más tarde.' }
+    ]
+  },
+  {
+    title: 'Subjuntivo-Starter',
+    goal: 'Du lernst die häufigsten Auslöser, ohne direkt die ganze Grammatik auf einmal zu erschlagen.',
+    pattern: 'Nach Zweifel, Wunsch, Möglichkeit und manchen aunque-Sätzen kommt oft Subjuntivo: puede que, quiero que, espero que, aunque.',
+    table: ['puede que llegue', 'quiero que me corrijas', 'espero que entiendas', 'aunque cometa errores', 'no creo que sea', 'cuando tenga tiempo'],
+    tasks: [
+      { prompt: 'Vielleicht komme ich etwas später.', answer: 'Puede que llegue un poco más tarde.' },
+      { prompt: 'Ich will, dass du mich korrigierst.', answer: 'Quiero que me corrijas.' },
+      { prompt: 'Auch wenn ich Fehler mache, will ich sprechen.', answer: 'Aunque cometa errores, quiero hablar.' }
+    ]
   }
+];
+
+const sentenceDrills = [
+  { de: 'Vielleicht wäre es besser, uns etwas später zu treffen.', es: 'Quizás sería mejor quedar un poco más tarde.', focus: 'quizás + condicional' },
+  { de: 'Vielleicht kann ich nach der Arbeit kommen.', es: 'A lo mejor puedo ir después del trabajo.', focus: 'a lo mejor + Präsens' },
+  { de: 'Vielleicht komme ich etwas zu spät.', es: 'Puede que llegue un poco tarde.', focus: 'puede que + subjuntivo' },
+  { de: 'Ehrlich gesagt habe ich daran nicht gedacht.', es: 'La verdad es que no lo había pensado.', focus: 'la verdad es que' },
+  { de: 'Es fällt mir schwer, sie zu verstehen, wenn sie schnell sprechen.', es: 'Me cuesta entenderlos cuando hablan rápido.', focus: 'me cuesta + infinitivo' },
+  { de: 'Ich übe seit zwei Wochen jeden Tag.', es: 'Llevo dos semanas practicando todos los días.', focus: 'llevar + Zeitraum + gerundio' },
+  { de: 'Normalerweise lerne ich morgens.', es: 'Suelo estudiar por la mañana.', focus: 'soler + infinitivo' },
+  { de: 'Worauf beziehst du dich damit?', es: '¿A qué te refieres con eso?', focus: 'Gesprächsreparatur' },
+  { de: 'Mir fällt das Wort auf Spanisch nicht ein.', es: 'No me sale la palabra en español.', focus: 'no me sale' },
+  { de: 'Korrigiere mich, wenn ich mich irre.', es: 'Corrígeme si me equivoco.', focus: 'Imperativ + si' },
+  { de: 'Klingt dieser Satz natürlich?', es: '¿Suena natural esta frase?', focus: 'Meta-Sprache' },
+  { de: 'Ich versuche zu sagen, dass mir Selbstvertrauen fehlt.', es: 'Estoy intentando decir que me falta confianza.', focus: 'estar intentando + decir que' },
+  { de: 'Ich würde gern sprechen können, ohne zu blockieren.', es: 'Me gustaría poder hablar sin bloquearme.', focus: 'condicional + infinitivo' },
+  { de: 'Auch wenn ich Fehler mache, will ich weiterreden.', es: 'Aunque cometa errores, quiero seguir hablando.', focus: 'aunque + subjuntivo' },
+  { de: 'Wenn ich es nicht verstehe, frage ich dich.', es: 'Si no lo entiendo, te pregunto.', focus: 'si + Präsens' },
+  { de: 'Vor Kurzem habe ich angefangen, ernster zu üben.', es: 'Hace poco empecé a practicar más en serio.', focus: 'hace poco + indefinido' },
+  { de: 'Statt alles zu übersetzen, versuche ich auf Spanisch zu denken.', es: 'En vez de traducir todo, intento pensar en español.', focus: 'en vez de + infinitivo' },
+  { de: 'Ich habe Lust, mit Spaniern zu üben.', es: 'Tengo ganas de practicar con españoles.', focus: 'tener ganas de' },
+  { de: 'Es lohnt sich zu sprechen, auch wenn du Fehler machst.', es: 'Merece la pena hablar aunque cometas errores.', focus: 'merece la pena + infinitivo' },
+  { de: 'Ich bin gerade zu Hause angekommen.', es: 'Acabo de llegar a casa.', focus: 'acabar de + infinitivo' },
+  { de: 'Ich werde es nochmal versuchen.', es: 'Voy a volver a intentarlo.', focus: 'ir a + volver a' },
+  { de: 'Ich brauche zehn Minuten, um anzukommen.', es: 'Tardo diez minutos en llegar.', focus: 'tardar en + infinitivo' },
+  { de: 'Es hängt davon ab, wann ich fertig bin.', es: 'Depende de la hora a la que termine.', focus: 'depende de + subjuntivo' },
+  { de: 'Ich bin nicht sicher, ob ich den letzten Teil verstanden habe.', es: 'No estoy seguro de haber entendido la última parte.', focus: 'no estar seguro de' },
+  { de: 'Kannst du es anders sagen?', es: '¿Lo puedes decir de otra manera?', focus: 'Umschreibung erfragen' },
+  { de: 'Ich habe den Eindruck, dass sie sehr schnell sprechen.', es: 'Me da la impresión de que hablan muy rápido.', focus: 'me da la impresión de que' },
+  { de: 'Einerseits will ich schnell sprechen, andererseits brauche ich Genauigkeit.', es: 'Por un lado quiero hablar rápido, por otro lado necesito precisión.', focus: 'por un lado / por otro lado' },
+  { de: 'Trotz der Fehler konnte ich mich ausdrücken.', es: 'A pesar de los errores, pude explicarme.', focus: 'a pesar de + indefinido' },
+  { de: 'Wichtig ist, dass ich jeden Tag übe.', es: 'Lo importante es que practique todos los días.', focus: 'lo importante es que + subjuntivo' },
+  { de: 'Diesen Satz merke ich mir für morgen.', es: 'Me quedo con esta frase para mañana.', focus: 'me quedo con' }
 ];
 
 const dailyPlan = [
@@ -73,11 +198,15 @@ let state = {
   known: new Set(),
   quizCorrect: 0,
   quizTotal: 0,
+  phraseIndex: 0,
+  grammarIndex: 0,
+  grammarTaskIndex: 0,
   sync: 'loading',
 };
 
 const el = (id) => document.getElementById(id);
 const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();
+const normalizeAnswer = (value) => normalize(value).replace(/[¿?¡!.,;:]/g, '').replace(/\s+/g, ' ');
 
 function filteredItems() {
   const q = normalize(state.query);
@@ -111,6 +240,13 @@ function nextCard() {
   state.index = items.length ? (state.index + 1) % items.length : 0;
   state.revealed = false;
   render();
+}
+
+function recordPracticeResult(ok) {
+  state.quizTotal += 1;
+  if (ok) state.quizCorrect += 1;
+  saveProgress();
+  renderStats();
 }
 
 function markKnown() {
@@ -313,7 +449,7 @@ function renderQuiz(item) {
 
 function renderWrite(item) {
   el('studyCard').innerHTML = `
-    <span class="card-kicker">Schreibübung · Deutsch → Spanisch</span>
+    <span class="card-kicker">Einzelwort · Deutsch → Spanisch</span>
     <h2 class="term">${item.german}</h2>
     <p class="translation">Schreibe die spanische Form.</p>
     <form class="write-form" id="writeForm">
@@ -330,10 +466,12 @@ function renderWrite(item) {
   el('writeForm').addEventListener('submit', (event) => {
     event.preventDefault();
     markSeen(item);
-    const answer = normalize(el('writeAnswer').value);
-    const expected = normalize(item.spanish);
+    const answer = normalizeAnswer(el('writeAnswer').value);
+    const expected = normalizeAnswer(item.spanish);
     const ok = answer === expected;
     if (ok) state.known.add(item.id);
+    state.quizTotal += 1;
+    if (ok) state.quizCorrect += 1;
     saveProgress();
     el('writeFeedback').textContent = ok ? 'Richtig.' : `Fast. Richtige Antwort: ${item.spanish}`;
     el('writeFeedback').className = `feedback ${ok ? 'ok' : 'bad'}`;
@@ -357,6 +495,50 @@ function renderList(items) {
   `;
 }
 
+function renderPhraseDrill() {
+  const drill = sentenceDrills[state.phraseIndex % sentenceDrills.length];
+  el('studyCard').innerHTML = `
+    <span class="card-kicker">Satzdrill · Deutsch → Spanisch · ${state.phraseIndex + 1}/${sentenceDrills.length}</span>
+    <h2 class="section-title">Produziere den ganzen Satz aktiv.</h2>
+    <p class="sentence-target">${drill.de}</p>
+    <p class="translation">Fokus: ${drill.focus}</p>
+    <form class="write-form sentence-form" id="phraseForm">
+      <label class="field">
+        <span>Deine spanische Version</span>
+        <input id="phraseAnswer" autocomplete="off" data-testid="input-phrase-answer" />
+      </label>
+      <button class="primary-button" type="submit" data-testid="button-check-phrase">Prüfen</button>
+    </form>
+    <div class="feedback-detail" id="phraseFeedback" aria-live="polite"></div>
+    <div class="actions">
+      <button class="secondary-button" id="showPhraseButton" type="button" data-testid="button-show-phrase">Lösung zeigen</button>
+      <button class="secondary-button" id="nextPhraseButton" type="button" data-testid="button-next-phrase">Nächster Satz</button>
+    </div>
+  `;
+  el('phraseAnswer').focus();
+  el('phraseForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const answer = normalizeAnswer(el('phraseAnswer').value);
+    const expected = normalizeAnswer(drill.es);
+    const ok = answer === expected;
+    recordPracticeResult(ok);
+    el('phraseFeedback').className = `feedback-detail ${ok ? 'ok' : 'bad'}`;
+    el('phraseFeedback').innerHTML = `
+      <strong>${ok ? 'Richtig.' : 'Noch nicht ganz.'}</strong>
+      <span>Erwartet: ${drill.es}</span>
+      ${ok ? '' : '<small>Tipp: Akzente und Satzzeichen werden ignoriert, aber Wortstellung und Verbform sollten sitzen.</small>'}
+    `;
+  });
+  el('showPhraseButton').addEventListener('click', () => {
+    el('phraseFeedback').className = 'feedback-detail';
+    el('phraseFeedback').innerHTML = `<strong>Lösung</strong><span>${drill.es}</span>`;
+  });
+  el('nextPhraseButton').addEventListener('click', () => {
+    state.phraseIndex = (state.phraseIndex + 1) % sentenceDrills.length;
+    renderPhraseDrill();
+  });
+}
+
 function render() {
   const items = filteredItems();
   renderStats();
@@ -367,6 +549,10 @@ function render() {
   }
   if (state.mode === 'daily') {
     renderDaily();
+    return;
+  }
+  if (state.mode === 'phrase') {
+    renderPhraseDrill();
     return;
   }
   if (!items.length) {
@@ -382,19 +568,68 @@ function render() {
 }
 
 function renderGrammar() {
+  const lesson = grammarLessons[state.grammarIndex % grammarLessons.length];
+  const task = lesson.tasks[state.grammarTaskIndex % lesson.tasks.length];
   el('studyCard').innerHTML = `
-    <span class="card-kicker">Grammatik · sprechen können statt nur erkennen</span>
-    <h2 class="section-title">Die wichtigsten Bausteine für echte Gespräche</h2>
-    <div class="grammar-grid">
-      ${grammarTopics.map((topic, index) => `
-        <article class="grammar-card">
-          <h3>${index + 1}. ${topic.title}</h3>
-          <p>${topic.rule}</p>
-          <ul>${topic.examples.map(example => `<li>${example}</li>`).join('')}</ul>
-        </article>
-      `).join('')}
+    <span class="card-kicker">Grammatikdrill · Lektion ${state.grammarIndex + 1}/${grammarLessons.length}</span>
+    <div class="lesson-layout">
+      <section class="lesson-main">
+        <h2 class="section-title">${lesson.title}</h2>
+        <p class="lesson-goal">${lesson.goal}</p>
+        <div class="pattern-box">
+          <strong>Muster</strong>
+          <p>${lesson.pattern}</p>
+        </div>
+        <div class="mini-table">
+          ${lesson.table.map(item => `<span>${item}</span>`).join('')}
+        </div>
+      </section>
+      <section class="task-card" aria-label="Aktive Grammatikaufgabe">
+        <span class="card-kicker">Aufgabe ${state.grammarTaskIndex + 1}/${lesson.tasks.length}</span>
+        <h3>${task.prompt}</h3>
+        <form class="write-form" id="grammarForm">
+          <label class="field">
+            <span>Spanisch</span>
+            <input id="grammarAnswer" autocomplete="off" data-testid="input-grammar-answer" />
+          </label>
+          <button class="primary-button" type="submit" data-testid="button-check-grammar">Prüfen</button>
+        </form>
+        <div class="feedback-detail" id="grammarFeedback" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="lesson-nav actions">
+      <button class="secondary-button" id="prevLessonButton" type="button" data-testid="button-prev-lesson">Vorige Lektion</button>
+      <button class="secondary-button" id="showGrammarButton" type="button" data-testid="button-show-grammar">Antwort zeigen</button>
+      <button class="secondary-button" id="nextTaskButton" type="button" data-testid="button-next-task">Nächste Aufgabe</button>
+      <button class="secondary-button" id="nextLessonButton" type="button" data-testid="button-next-lesson">Nächste Lektion</button>
     </div>
   `;
+  el('grammarAnswer').focus();
+  el('grammarForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const ok = normalizeAnswer(el('grammarAnswer').value) === normalizeAnswer(task.answer);
+    recordPracticeResult(ok);
+    el('grammarFeedback').className = `feedback-detail ${ok ? 'ok' : 'bad'}`;
+    el('grammarFeedback').innerHTML = `<strong>${ok ? 'Richtig.' : 'Noch nicht ganz.'}</strong><span>${task.answer}</span>`;
+  });
+  el('showGrammarButton').addEventListener('click', () => {
+    el('grammarFeedback').className = 'feedback-detail';
+    el('grammarFeedback').innerHTML = `<strong>Antwort</strong><span>${task.answer}</span>`;
+  });
+  el('nextTaskButton').addEventListener('click', () => {
+    state.grammarTaskIndex = (state.grammarTaskIndex + 1) % lesson.tasks.length;
+    renderGrammar();
+  });
+  el('prevLessonButton').addEventListener('click', () => {
+    state.grammarIndex = (state.grammarIndex - 1 + grammarLessons.length) % grammarLessons.length;
+    state.grammarTaskIndex = 0;
+    renderGrammar();
+  });
+  el('nextLessonButton').addEventListener('click', () => {
+    state.grammarIndex = (state.grammarIndex + 1) % grammarLessons.length;
+    state.grammarTaskIndex = 0;
+    renderGrammar();
+  });
 }
 
 function renderDaily() {
