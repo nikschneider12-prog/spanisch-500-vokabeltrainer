@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spanisch 500 - Vokabeltrainer</title>
+  <meta name="description" content="Lerne 500 wichtige spanische Vokabeln und Phrasen mit Karteikarten, Quiz, Schreibübung und Suche." />
+  <meta property="og:title" content="Spanisch 500 - Vokabeltrainer" />
+  <meta property="og:description" content="Ein kleiner Browser-Trainer für die 500 wichtigsten spanischen Vokabeln und Phrasen." />
+  <meta name="theme-color" content="#b9471b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Spanisch 500" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <header class="app-header">
+    <div class="brand" aria-label="Spanisch 500">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M10 14c0-3.3 2.7-6 6-6h16c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H16c-3.3 0-6-2.7-6-6V14Z" />
+        <path d="M18 17h12M18 24h8M18 31h12" />
+      </svg>
+      <div>
+        <strong>Spanisch 500</strong>
+        <span>Deutsch → Español</span>
+      </div>
+    </div>
+    <button class="ghost-button" id="themeToggle" type="button" aria-label="Design wechseln" data-testid="button-theme-toggle">Dunkel</button>
+  </header>
+
+  <main id="main" class="app-shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">500 Wörter und Sätze</p>
+        <h1 id="hero-title">Lerne Spanisch in kleinen, schnellen Wiederholungen.</h1>
+        <p class="hero-copy">Karteikarten, Multiple Choice, Schreibübung und eine durchsuchbare Liste. Dein Fortschritt zählt innerhalb der aktuellen Sitzung.</p>
+      </div>
+      <div class="stats-panel" aria-label="Lernfortschritt">
+        <div>
+          <span id="seenCount" data-testid="text-seen-count">0</span>
+          <small>gesehen</small>
+        </div>
+        <div>
+          <span id="knownCount" data-testid="text-known-count">0</span>
+          <small>markiert</small>
+        </div>
+        <div>
+          <span id="scoreCount" data-testid="text-score-count">0%</span>
+          <small>Quizquote</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Lernsteuerung">
+      <label class="field">
+        <span>Modus</span>
+        <select id="modeSelect" data-testid="select-mode">
+          <option value="cards">Karteikarten</option>
+          <option value="quiz">Quiz</option>
+          <option value="write">Schreiben</option>
+          <option value="grammar">Grammatik</option>
+          <option value="daily">Tagesplan</option>
+          <option value="list">Liste</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Kategorie</span>
+        <select id="categorySelect" data-testid="select-category"></select>
+      </label>
+      <label class="field search-field">
+        <span>Suche</span>
+        <input id="searchInput" type="search" placeholder="z. B. playa, Arbeit, ¿Dónde...?" data-testid="input-search" />
+      </label>
+      <button class="primary-button" id="shuffleButton" type="button" data-testid="button-shuffle">Mischen</button>
+    </section>
+
+    <section class="workspace" aria-live="polite">
+      <article class="study-card" id="studyCard" data-testid="card-study"></article>
+      <aside class="side-panel">
+        <h2>Heute lernen</h2>
+        <div class="progress-bar" aria-label="Fortschritt">
+          <span id="progressFill"></span>
+        </div>
+        <p id="progressText" data-testid="text-progress">Wähle eine Karte und markiere sie als gelernt.</p>
+        <p class="sync-status" id="syncStatus" data-testid="text-sync-status">Fortschritt wird geladen...</p>
+        <button class="ghost-button reset-button" id="resetProgressButton" type="button" data-testid="button-reset-progress">Fortschritt zurücksetzen</button>
+        <div class="mini-list" id="miniList" data-testid="list-mini"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

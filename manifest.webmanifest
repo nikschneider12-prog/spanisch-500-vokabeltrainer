@@ -1,0 +1,25 @@
+{
+  "name": "Spanisch 500 Vokabeltrainer",
+  "short_name": "Spanisch 500",
+  "description": "A2/B1-orientierter Spanischtrainer mit Vokabeln, Gesprächsbausteinen, Grammatik und Tagesplan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f1e6",
+  "theme_color": "#b9471b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
